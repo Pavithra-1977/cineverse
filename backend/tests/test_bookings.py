@@ -393,3 +393,17 @@ def test_production_needs_its_own_settings(monkeypatch):
                    {"cors_origins": "*"}):  # fmt: skip
         with pytest.raises(ValidationError):
             Settings(**{**good, **change})
+
+
+async def test_a_booking_refreshes_the_public_pages(cinema, customer, visitor, city):
+    """Buying the last seats must take the theatre off the kept list of best theatres."""
+    show = await cinema.show()
+    where = {"city_id": str(city.id)}
+
+    async def listed() -> int:
+        reply = await visitor.get("/theatres/recommended", params=where)
+        return len(reply.json()["items"])
+
+    assert await listed() == 1
+    await buy(customer, show, "A1", "A2", "A3", "B1", "B2")
+    assert await listed() == 0

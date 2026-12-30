@@ -13,7 +13,8 @@ import {
 } from "lucide-react";
 import { NavLink, Outlet, ScrollRestoration } from "react-router";
 import { AccountMenu } from "@/components/AccountMenu";
-import { Footer, Logo, OfflineBanner, SkipLink } from "@/components/Chrome";
+import { Footer, Logo, OfflineBanner, SkipLink, SlowBanner } from "@/components/Chrome";
+import { PageChange } from "@/components/PageChange";
 
 interface Item {
   to: string;
@@ -26,6 +27,7 @@ function Workspace({ name, items }: { name: string; items: Item[] }) {
     <div className="site">
       <SkipLink />
       <OfflineBanner />
+      <SlowBanner />
       <header className="topbar">
         <Logo />
         <span className="topbar__area">{name}</span>
@@ -44,6 +46,7 @@ function Workspace({ name, items }: { name: string; items: Item[] }) {
         </main>
       </div>
       <Footer />
+      <PageChange />
       <ScrollRestoration />
     </div>
   );

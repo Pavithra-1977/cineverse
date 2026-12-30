@@ -1,3 +1,4 @@
+import { slowly } from "@/stores/slow";
 import { supabase } from "./supabase";
 
 const BASE = `${import.meta.env.VITE_API_URL ?? "http://localhost:8000"}/api/v1`;
@@ -32,12 +33,13 @@ export async function api<T>(path: string, { method = "GET", body, signal }: Opt
 
   let response: Response;
   try {
-    response = await fetch(`${BASE}${path}`, {
+    const sent = fetch(`${BASE}${path}`, {
       method,
       headers,
       signal,
       body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
     });
+    response = await (method === "GET" ? slowly(sent) : sent);
   } catch (error) {
     if (signal?.aborted) throw error;
     throw new ApiError(0, "UNREACHABLE", "We couldn't reach CineVerse. Check your connection and try again.");

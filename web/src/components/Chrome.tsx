@@ -1,6 +1,7 @@
-import { WifiOff } from "lucide-react";
+import { Hourglass, WifiOff } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { Link } from "react-router";
+import { useSlow } from "@/stores/slow";
 
 export function Logo() {
   return (
@@ -43,6 +44,19 @@ export function OfflineBanner() {
       {!online && (
         <p className="offline">
           <WifiOff size={18} aria-hidden /> You're offline. Changes can't be saved until you reconnect.
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function SlowBanner() {
+  const waiting = useSlow((state) => state.waiting > 0);
+  return (
+    <div role="status">
+      {waiting && (
+        <p className="offline">
+          <Hourglass size={18} aria-hidden /> Still loading. The server may be waking up, which can take a minute.
         </p>
       )}
     </div>

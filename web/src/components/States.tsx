@@ -11,6 +11,18 @@ export const Skeleton = ({ lines = 4 }: { lines?: number }) => (
   </div>
 );
 
+/** Poster shapes, so the page doesn't jump when the movies arrive. */
+export const MoviesLoading = ({ count = 6 }: { count?: number }) => (
+  <div className="skeleton movie-grid" aria-busy="true">
+    <span className="visually-hidden">Loading</span>
+    {Array.from({ length: count }, (_, index) => (
+      <div key={index}>
+        <span className="skeleton__line poster" />
+      </div>
+    ))}
+  </div>
+);
+
 export const PageLoading = () => (
   <section className="notice">
     <Skeleton lines={3} />

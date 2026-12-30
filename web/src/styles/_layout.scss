@@ -7,6 +7,11 @@
   > .workspace {
     flex: 1;
   }
+
+  // Keeps the footer out of sight until there is something above it, so it never jumps.
+  > main:has(.skeleton) {
+    min-height: 100dvh;
+  }
 }
 
 .skip-link {
@@ -20,6 +25,34 @@
 
   &:focus {
     top: 0.5rem;
+  }
+}
+
+// Shown while the next page's code downloads. The delay hides it when that is instant.
+.page-loading {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--marigold), transparent) 0 / 40% 100% no-repeat;
+  opacity: 0;
+  animation:
+    appear 0s 0.15s forwards,
+    sweep 1.1s 0.15s linear infinite;
+}
+
+@keyframes appear {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sweep {
+  from {
+    background-position: -70% 0;
+  }
+  to {
+    background-position: 170% 0;
   }
 }
 
@@ -73,7 +106,7 @@
   color: var(--dust);
 
   select {
-    width: auto;
+    width: 9.5rem;
     border-color: transparent;
     color: var(--cream);
     cursor: pointer;
@@ -298,6 +331,19 @@
 
     &__stub {
       font-size: 1.3rem;
+    }
+  }
+
+  .topbar {
+    gap: 0.2rem 0.6rem;
+    padding-block: 0.5rem;
+  }
+
+  .city-picker {
+    margin-left: auto;
+
+    select {
+      width: 8.5rem;
     }
   }
 

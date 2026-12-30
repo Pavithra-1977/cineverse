@@ -1,4 +1,4 @@
-import type { AuthError } from "@supabase/supabase-js";
+import type { AuthError } from "@supabase/auth-js";
 
 const MESSAGES: Record<string, string> = {
   invalid_credentials: "That email and password don't match. Try again or reset your password.",

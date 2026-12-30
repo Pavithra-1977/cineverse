@@ -1,50 +1,8 @@
+import type { ComponentType } from "react";
 import { createBrowserRouter } from "react-router";
-import { NotFound, RouteCrash } from "@/components/States";
-import { AdminHome } from "@/features/admin/AdminHome";
-import { CorrectMoviePage } from "@/features/admin/CorrectMoviePage";
-import { IssuePage, IssuesPage } from "@/features/admin/IssuesPage";
-import {
-  ActivityPage,
-  AdminBookingsPage,
-  AdminMoviesPage,
-  AdminShowsPage,
-  AdminTheatresPage,
-} from "@/features/admin/MonitoringPages";
-import { UsersPage } from "@/features/admin/UsersPage";
-import { VendorDetailPage } from "@/features/admin/VendorDetailPage";
-import { VendorsPage } from "@/features/admin/VendorsPage";
-import { LoginPage } from "@/features/auth/LoginPage";
-import { ProfilePage } from "@/features/auth/ProfilePage";
-import { RegisterPage } from "@/features/auth/RegisterPage";
-import { ResetPasswordPage } from "@/features/auth/ResetPasswordPage";
-import { UpdatePasswordPage } from "@/features/auth/UpdatePasswordPage";
-import { BookingPage } from "@/features/bookings/BookingPage";
-import { BookingsPage } from "@/features/bookings/BookingsPage";
-import { CheckoutPage } from "@/features/bookings/CheckoutPage";
+import { NotFound, PageLoading, RouteCrash } from "@/components/States";
 import { HomePage } from "@/features/home/HomePage";
-import { MovieDetailsPage } from "@/features/browse/MovieDetailsPage";
-import { MovieListPage } from "@/features/browse/MovieListPage";
-import { MovieShowsPage } from "@/features/browse/MovieShowsPage";
-import { ShowDetailsPage } from "@/features/browse/ShowDetailsPage";
-import { TheatreDetailsPage } from "@/features/browse/TheatreDetailsPage";
-import { TheatreListPage } from "@/features/browse/TheatreListPage";
-import { HelpPage } from "@/features/help/HelpPage";
-import { SeatsPage } from "@/features/seats/SeatsPage";
-import { AnalyticsPage } from "@/features/vendor/AnalyticsPage";
-import { ApplyPage } from "@/features/vendor/ApplyPage";
-import { LayoutPage } from "@/features/vendor/LayoutPage";
-import { AddMoviePage, MoviePage } from "@/features/vendor/MoviePage";
-import { MoviesPage } from "@/features/vendor/MoviesPage";
-import { AddShowPage } from "@/features/vendor/AddShowPage";
-import { ShowPage } from "@/features/vendor/ShowPage";
-import { ShowsPage } from "@/features/vendor/ShowsPage";
-import { AddTheatrePage, TheatrePage } from "@/features/vendor/TheatrePage";
-import { TheatresPage } from "@/features/vendor/TheatresPage";
-import { StatusPage } from "@/features/vendor/StatusPage";
-import { VendorBookingsPage } from "@/features/vendor/VendorBookingsPage";
-import { VendorHome } from "@/features/vendor/VendorHome";
 import { SiteLayout } from "@/layouts/SiteLayout";
-import { AdminLayout, VendorLayout } from "@/layouts/WorkspaceLayout";
 import {
   OnlyLoggedOut,
   RequireAdmin,
@@ -55,46 +13,52 @@ import {
   RequireWaitingVendor,
 } from "./guards";
 
+/** Downloads a page's code only when someone opens it, so the first visit stays small. */
+const page =
+  <Name extends string>(load: () => Promise<Record<Name, ComponentType>>, name: Name) =>
+  async () => ({ Component: (await load())[name] });
+
 export const router = createBrowserRouter([
   {
     errorElement: <RouteCrash />,
+    HydrateFallback: PageLoading,
     children: [
       {
         element: <SiteLayout />,
         children: [
           { path: "/", element: <HomePage /> },
-          { path: "/movies", element: <MovieListPage /> },
-          { path: "/movies/:id", element: <MovieDetailsPage /> },
-          { path: "/movies/:id/shows", element: <MovieShowsPage /> },
-          { path: "/theatres", element: <TheatreListPage /> },
-          { path: "/theatres/:id", element: <TheatreDetailsPage /> },
-          { path: "/shows/:id", element: <ShowDetailsPage /> },
-          { path: "/shows/:id/seats", element: <SeatsPage /> },
+          { path: "/movies", lazy: page(() => import("@/features/browse/MovieListPage"), "MovieListPage") },
+          { path: "/movies/:id", lazy: page(() => import("@/features/browse/MovieDetailsPage"), "MovieDetailsPage") },
+          { path: "/movies/:id/shows", lazy: page(() => import("@/features/browse/MovieShowsPage"), "MovieShowsPage") },
+          { path: "/theatres", lazy: page(() => import("@/features/browse/TheatreListPage"), "TheatreListPage") },
+          { path: "/theatres/:id", lazy: page(() => import("@/features/browse/TheatreDetailsPage"), "TheatreDetailsPage") },
+          { path: "/shows/:id", lazy: page(() => import("@/features/browse/ShowDetailsPage"), "ShowDetailsPage") },
+          { path: "/shows/:id/seats", lazy: page(() => import("@/features/seats/SeatsPage"), "SeatsPage") },
           {
             element: <OnlyLoggedOut />,
             children: [
-              { path: "/login", element: <LoginPage /> },
-              { path: "/register", element: <RegisterPage /> },
-              { path: "/vendor/login", element: <LoginPage vendor /> },
-              { path: "/vendor/register", element: <RegisterPage vendor /> },
+              { path: "/login", lazy: page(() => import("@/features/auth/LoginPage"), "LoginPage") },
+              { path: "/register", lazy: page(() => import("@/features/auth/RegisterPage"), "RegisterPage") },
+              { path: "/vendor/login", lazy: page(() => import("@/features/auth/LoginPage"), "VendorLoginPage") },
+              { path: "/vendor/register", lazy: page(() => import("@/features/auth/RegisterPage"), "VendorRegisterPage") },
             ],
           },
-          { path: "/reset-password", element: <ResetPasswordPage /> },
-          { path: "/update-password", element: <UpdatePasswordPage /> },
+          { path: "/reset-password", lazy: page(() => import("@/features/auth/ResetPasswordPage"), "ResetPasswordPage") },
+          { path: "/update-password", lazy: page(() => import("@/features/auth/UpdatePasswordPage"), "UpdatePasswordPage") },
           { element: <RequireLogin />, children: [
-              { path: "/profile", element: <ProfilePage /> },
-              { path: "/help", element: <HelpPage /> },
+              { path: "/profile", lazy: page(() => import("@/features/auth/ProfilePage"), "ProfilePage") },
+              { path: "/help", lazy: page(() => import("@/features/help/HelpPage"), "HelpPage") },
             ] },
           {
             element: <RequireCustomer />,
             children: [
-              { path: "/checkout/:id", element: <CheckoutPage /> },
-              { path: "/bookings", element: <BookingsPage /> },
-              { path: "/bookings/:id", element: <BookingPage /> },
+              { path: "/checkout/:id", lazy: page(() => import("@/features/bookings/CheckoutPage"), "CheckoutPage") },
+              { path: "/bookings", lazy: page(() => import("@/features/bookings/BookingsPage"), "BookingsPage") },
+              { path: "/bookings/:id", lazy: page(() => import("@/features/bookings/BookingPage"), "BookingPage") },
             ],
           },
-          { element: <RequireApplicant />, children: [{ path: "/vendor/apply", element: <ApplyPage /> }] },
-          { element: <RequireWaitingVendor />, children: [{ path: "/vendor/status", element: <StatusPage /> }] },
+          { element: <RequireApplicant />, children: [{ path: "/vendor/apply", lazy: page(() => import("@/features/vendor/ApplyPage"), "ApplyPage") }] },
+          { element: <RequireWaitingVendor />, children: [{ path: "/vendor/status", lazy: page(() => import("@/features/vendor/StatusPage"), "StatusPage") }] },
           { path: "*", element: <NotFound /> },
         ],
       },
@@ -102,21 +66,21 @@ export const router = createBrowserRouter([
         element: <RequireApprovedVendor />,
         children: [
           {
-            element: <VendorLayout />,
+            lazy: page(() => import("@/layouts/WorkspaceLayout"), "VendorLayout"),
             children: [
-              { path: "/vendor", element: <VendorHome /> },
-              { path: "/vendor/theatres", element: <TheatresPage /> },
-              { path: "/vendor/theatres/new", element: <AddTheatrePage /> },
-              { path: "/vendor/theatres/:id", element: <TheatrePage /> },
-              { path: "/vendor/screens/:id/layout", element: <LayoutPage /> },
-              { path: "/vendor/movies", element: <MoviesPage /> },
-              { path: "/vendor/movies/new", element: <AddMoviePage /> },
-              { path: "/vendor/movies/:id", element: <MoviePage /> },
-              { path: "/vendor/shows", element: <ShowsPage /> },
-              { path: "/vendor/shows/new", element: <AddShowPage /> },
-              { path: "/vendor/shows/:id", element: <ShowPage /> },
-              { path: "/vendor/bookings", element: <VendorBookingsPage /> },
-              { path: "/vendor/analytics", element: <AnalyticsPage /> },
+              { path: "/vendor", lazy: page(() => import("@/features/vendor/VendorHome"), "VendorHome") },
+              { path: "/vendor/theatres", lazy: page(() => import("@/features/vendor/TheatresPage"), "TheatresPage") },
+              { path: "/vendor/theatres/new", lazy: page(() => import("@/features/vendor/TheatrePage"), "AddTheatrePage") },
+              { path: "/vendor/theatres/:id", lazy: page(() => import("@/features/vendor/TheatrePage"), "TheatrePage") },
+              { path: "/vendor/screens/:id/layout", lazy: page(() => import("@/features/vendor/LayoutPage"), "LayoutPage") },
+              { path: "/vendor/movies", lazy: page(() => import("@/features/vendor/MoviesPage"), "MoviesPage") },
+              { path: "/vendor/movies/new", lazy: page(() => import("@/features/vendor/MoviePage"), "AddMoviePage") },
+              { path: "/vendor/movies/:id", lazy: page(() => import("@/features/vendor/MoviePage"), "MoviePage") },
+              { path: "/vendor/shows", lazy: page(() => import("@/features/vendor/ShowsPage"), "ShowsPage") },
+              { path: "/vendor/shows/new", lazy: page(() => import("@/features/vendor/AddShowPage"), "AddShowPage") },
+              { path: "/vendor/shows/:id", lazy: page(() => import("@/features/vendor/ShowPage"), "ShowPage") },
+              { path: "/vendor/bookings", lazy: page(() => import("@/features/vendor/VendorBookingsPage"), "VendorBookingsPage") },
+              { path: "/vendor/analytics", lazy: page(() => import("@/features/vendor/AnalyticsPage"), "AnalyticsPage") },
             ],
           },
         ],
@@ -125,20 +89,20 @@ export const router = createBrowserRouter([
         element: <RequireAdmin />,
         children: [
           {
-            element: <AdminLayout />,
+            lazy: page(() => import("@/layouts/WorkspaceLayout"), "AdminLayout"),
             children: [
-              { path: "/admin", element: <AdminHome /> },
-              { path: "/admin/vendors", element: <VendorsPage /> },
-              { path: "/admin/vendors/:id", element: <VendorDetailPage /> },
-              { path: "/admin/users", element: <UsersPage /> },
-              { path: "/admin/theatres", element: <AdminTheatresPage /> },
-              { path: "/admin/movies", element: <AdminMoviesPage /> },
-              { path: "/admin/movies/:id", element: <CorrectMoviePage /> },
-              { path: "/admin/shows", element: <AdminShowsPage /> },
-              { path: "/admin/bookings", element: <AdminBookingsPage /> },
-              { path: "/admin/issues", element: <IssuesPage /> },
-              { path: "/admin/issues/:id", element: <IssuePage /> },
-              { path: "/admin/activity", element: <ActivityPage /> },
+              { path: "/admin", lazy: page(() => import("@/features/admin/AdminHome"), "AdminHome") },
+              { path: "/admin/vendors", lazy: page(() => import("@/features/admin/VendorsPage"), "VendorsPage") },
+              { path: "/admin/vendors/:id", lazy: page(() => import("@/features/admin/VendorDetailPage"), "VendorDetailPage") },
+              { path: "/admin/users", lazy: page(() => import("@/features/admin/UsersPage"), "UsersPage") },
+              { path: "/admin/theatres", lazy: page(() => import("@/features/admin/MonitoringPages"), "AdminTheatresPage") },
+              { path: "/admin/movies", lazy: page(() => import("@/features/admin/MonitoringPages"), "AdminMoviesPage") },
+              { path: "/admin/movies/:id", lazy: page(() => import("@/features/admin/CorrectMoviePage"), "CorrectMoviePage") },
+              { path: "/admin/shows", lazy: page(() => import("@/features/admin/MonitoringPages"), "AdminShowsPage") },
+              { path: "/admin/bookings", lazy: page(() => import("@/features/admin/MonitoringPages"), "AdminBookingsPage") },
+              { path: "/admin/issues", lazy: page(() => import("@/features/admin/IssuesPage"), "IssuesPage") },
+              { path: "/admin/issues/:id", lazy: page(() => import("@/features/admin/IssuesPage"), "IssuePage") },
+              { path: "/admin/activity", lazy: page(() => import("@/features/admin/MonitoringPages"), "ActivityPage") },
             ],
           },
         ],

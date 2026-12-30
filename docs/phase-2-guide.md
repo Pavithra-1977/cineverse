@@ -81,7 +81,7 @@ Use a second browser or a private window for the admin, because one browser hold
 
 ## 6. Automatic tests
 
-Website checks need no setup: run `npm test` in `web`. Expect 20 passed.
+Website checks need no setup: run `npm test` in `web`. Expect 21 passed.
 
 Backend tests need a throwaway database, which they wipe:
 
@@ -92,7 +92,7 @@ cd backend
 pytest
 ```
 
-Expect 310 passed and 8 skipped. The skipped ones need Redis, as section 3 of the [Phase 5 guide](phase-5-guide.md) explains. The tests cover every vendor and admin endpoint for the wrong role, forged and expired logins, simultaneous clicks, fake documents, and the database rules against double booking and overlapping shows.
+Expect 318 passed and 9 skipped. The skipped ones need Redis, as section 3 of the [Phase 5 guide](phase-5-guide.md) explains. The tests cover every vendor and admin endpoint for the wrong role, forged and expired logins, simultaneous clicks, fake documents, and the database rules against double booking and overlapping shows.
 
 Browser tests create accounts in whichever Supabase project `.env` names, so use them only on a development project. With both servers running:
 
@@ -105,7 +105,7 @@ $env:E2E_DEMO_PASSWORD = "the demo password you chose"
 npm run test:e2e
 ```
 
-Expect 28 passed. They send many requests, so if you see "Too many requests", add `REQUESTS_PER_MINUTE=5000` to `backend\.env` and restart the backend.
+Expect 32 passed. They send many requests, so if you see "Too many requests", add `REQUESTS_PER_MINUTE=5000` to `backend\.env` and restart the backend.
 
 ## 7. How the important parts work
 

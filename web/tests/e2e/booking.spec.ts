@@ -34,7 +34,8 @@ test("a customer books, fails a payment, pays, downloads the ticket and cancels"
   expect(file.suggestedFilename()).toMatch(/^cineverse-.+\.png$/);
   const picture = await readFile(await file.path());
   const { pixels, width, height } = await page.evaluate(async (base64) => {
-    const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob());
+    const bytes = Uint8Array.from(atob(base64), (letter) => letter.charCodeAt(0));
+    const image = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
     const pen = new OffscreenCanvas(image.width, image.height).getContext("2d")!;
     pen.drawImage(image, 0, 0);
     const { data } = pen.getImageData(0, 0, image.width, image.height);

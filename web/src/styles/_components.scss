@@ -159,6 +159,19 @@ input[type="file"]::file-selector-button {
   }
 }
 
+.skeleton.movie-grid {
+  > div::after {
+    content: "";
+    display: block;
+    height: 6.4rem; // about the title, details and price under a poster
+  }
+
+  .poster {
+    height: auto;
+    width: 100%;
+  }
+}
+
 @keyframes shimmer {
   from {
     background-position: 100% 0;

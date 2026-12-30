@@ -42,3 +42,5 @@ export function LoginPage({ vendor = false }: { vendor?: boolean }) {
     </AuthCard>
   );
 }
+
+export const VendorLoginPage = () => <LoginPage vendor />;

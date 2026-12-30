@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
-import { ErrorState, Skeleton } from "@/components/States";
+import { ErrorState, MoviesLoading } from "@/components/States";
 import { MovieGrid } from "@/features/browse/MovieGrid";
 import { api } from "@/lib/api";
 import type { City, MovieSuggestions } from "@/lib/types";
@@ -22,7 +22,7 @@ export function SuggestedMovies({ city, userId }: { city: City; userId: string }
         <Link to="/profile#preferences">{data?.has_preferences ? "Change what you like" : "Choose what you like"}</Link>
       </div>
       {isError && <ErrorState error={error} onRetry={refetch} />}
-      {!data && !isError && <Skeleton lines={3} />}
+      {!data && !isError && <MoviesLoading count={5} />}
       {data && !personal && <p>Tell us what you like, and we'll pick movies for you.</p>}
       {data && <MovieGrid movies={data.items} />}
       {personal && (

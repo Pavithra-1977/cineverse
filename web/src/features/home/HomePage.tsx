@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { useChosenCity } from "@/components/CityPicker";
-import { ErrorState, Skeleton } from "@/components/States";
+import { ErrorState, MoviesLoading, Skeleton } from "@/components/States";
 import { MovieGrid } from "@/features/browse/MovieGrid";
 import { NearbyTheatres } from "@/features/browse/NearbyTheatres";
 import { ChooseCity } from "@/features/browse/NeedCity";
@@ -11,7 +11,7 @@ import type { City, MovieCard, Page } from "@/lib/types";
 export function HomePage() {
   const { cities, city, failed } = useChosenCity();
   const me = useMe();
-  const canApply = !me.data || me.data.role === "USER";
+  const canApply = !cities.isPending && (!me.data || me.data.role === "USER");
   return (
     <>
       <section className="marquee">
@@ -66,7 +66,7 @@ function Shelf({ section, title, empty, city }: { section: "showing" | "upcoming
         </Link>
       </div>
       {isError && <ErrorState error={error} onRetry={refetch} />}
-      {!data && !isError && <Skeleton lines={3} />}
+      {!data && !isError && <MoviesLoading />}
       {data?.total === 0 && <p>{empty}</p>}
       {data && <MovieGrid movies={data.items.slice(0, 10)} upcoming={section === "upcoming"} />}
     </section>

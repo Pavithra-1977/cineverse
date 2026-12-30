@@ -48,9 +48,9 @@ The commands are in section 6 of the Phase 2 guide.
 
 | Command | Expect |
 | --- | --- |
-| `npm test` in `web` | 20 passed |
-| `pytest` in `backend`, with the test database running | 310 passed, 8 skipped |
-| `npm run test:e2e` in `web`, with both servers running and the demo data added | 28 passed |
+| `npm test` in `web` | 21 passed |
+| `pytest` in `backend`, with the test database running | 318 passed, 9 skipped |
+| `npm run test:e2e` in `web`, with both servers running and the demo data added | 32 passed |
 
 The 8 skipped tests check holds and live updates against a real Redis. To run them too:
 
@@ -61,7 +61,7 @@ $env:TEST_REDIS_URL = "redis://127.0.0.1:6379/0"
 pytest
 ```
 
-Expect 318 passed.
+Expect 327 passed.
 
 ## 4. How two people can't get the same seat
 

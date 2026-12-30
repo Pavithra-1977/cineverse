@@ -84,6 +84,7 @@ test("a refused location still gives distances from the city centre", async ({ p
 test("a customer reviews a movie, changes it and deletes it", async ({ page }) => {
   await page.goto("/movies?section=all&search=lamplighter");
   await page.getByRole("link", { name: "The Last Lamplighter" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "The Last Lamplighter" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Log in" }).last()).toBeVisible();
   const movie = page.url();
   await register(page, "/register", newEmail("reviewer"), "Meera Nair");

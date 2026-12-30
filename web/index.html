@@ -5,11 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#140f1c" />
     <meta name="description" content="CineVerse movie ticket booking. Clone Hackathon Build - Educational Project." />
+    <link rel="preconnect" href="%VITE_API_URL%" crossorigin />
+    <link rel="preconnect" href="%VITE_SUPABASE_URL%" crossorigin />
+    <link
+      rel="preload"
+      href="/node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/node_modules/@fontsource/big-shoulders-display/files/big-shoulders-display-latin-800-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="icon" href="/logo.svg" type="image/svg+xml" />
     <title>CineVerse</title>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>CineVerse needs JavaScript. Please turn it on and reload this page.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

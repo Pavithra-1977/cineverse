@@ -43,7 +43,7 @@ from app.core.database import get_engine, get_session_factory
 from app.core.errors import AppError
 from app.main import app
 from app.models import Base, Booking, BookingSeat, City, Seat, Show, UserRole
-from app.services import chat_memory
+from app.services import cache, chat_memory
 from app.services.holds import get_holds
 from app.services.storage import get_storage
 
@@ -105,6 +105,7 @@ async def clean(monkeypatch):
     rate_limit.memory_counter.counts.clear()
     get_holds().shows.clear()
     chat_memory.forget_all()
+    cache.memory.clear()
 
 
 @pytest.fixture

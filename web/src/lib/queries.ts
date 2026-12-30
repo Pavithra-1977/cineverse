@@ -24,10 +24,26 @@ export function useMe() {
   });
 }
 
+const SAVED_CITIES = "cineverse-cities";
+
+function savedCities(): City[] | undefined {
+  try {
+    return JSON.parse(localStorage.getItem(SAVED_CITIES) ?? "") as City[];
+  } catch {
+    return undefined;
+  }
+}
+
 export function useCities() {
   return useQuery({
     queryKey: ["cities"],
-    queryFn: ({ signal }) => api<City[]>("/cities", { signal }),
+    queryFn: async ({ signal }) => {
+      const cities = await api<City[]>("/cities", { signal });
+      localStorage.setItem(SAVED_CITIES, JSON.stringify(cities));
+      return cities;
+    },
+    // Last visit's list, so the page can start loading its movies while this one is fetched.
+    placeholderData: savedCities,
     staleTime: 60 * 60_000,
   });
 }

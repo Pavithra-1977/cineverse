@@ -99,10 +99,10 @@ The commands are in section 6 of the Phase 2 guide.
 
 | Command | Expect |
 | --- | --- |
-| `npm test` in `web` | 20 passed |
-| `pytest` in `backend`, with the test database running | 310 passed, 8 skipped |
-| `pytest` with Redis too, as in section 3 of the [Phase 5 guide](phase-5-guide.md) | 318 passed |
-| `npm run test:e2e` in `web`, with both servers running and the demo data added | 28 passed |
+| `npm test` in `web` | 21 passed |
+| `pytest` in `backend`, with the test database running | 318 passed, 9 skipped |
+| `pytest` with Redis too, as in section 3 of the [Phase 5 guide](phase-5-guide.md) | 327 passed |
+| `npm run test:e2e` in `web`, with both servers running and the demo data added | 32 passed |
 
 These tests use a pretend Claude, so they need no key and cost nothing. They prove what the chatbot can reach, what is sent and how failures are handled. They can't show how well the real model answers. The command in section 3 does that.
 

@@ -8,6 +8,7 @@ import pytest
 from sqlalchemy import update
 
 from app.models import BookingSeat, City, Movie, Show, ShowStatus, Theatre
+from app.services import cache
 from app.services.ranking import Facts, fair_rating, score
 from tests.conftest import Person, book, movie_body
 
@@ -249,6 +250,7 @@ async def test_sold_out_show_is_marked_and_not_recommended(visitor, cinema, cust
     assert (await get(visitor, "/theatres/recommended", city_id=city.id))["items"] == []
     await db.execute(update(BookingSeat).values(status="CANCELLED"))
     await db.commit()
+    await cache.forget()  # this change went around the backend, which normally does it
     assert len((await get(visitor, "/theatres/recommended", city_id=city.id))["items"]) == 1
 
 

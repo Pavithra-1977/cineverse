@@ -1,11 +1,13 @@
 """What anyone can browse without logging in: movies, theatres and show times."""
 
+import json
 import uuid
 from collections import defaultdict
 from datetime import date, timedelta
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Response
+from fastapi.responses import JSONResponse
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -29,6 +31,7 @@ from app.schemas.discovery import (
 )
 from app.schemas.vendor import Credit
 from app.services import discovery as find
+from app.services.cache import cached
 from app.services.owned import missing
 
 router = APIRouter(tags=["Browse"])
@@ -68,7 +71,7 @@ async def theatre_or_404(db: AsyncSession, theatre_id: uuid.UUID) -> Theatre:
 # ---------- movies ----------
 
 
-@router.get("/movies")
+@router.get("/movies", response_model=Page[MovieCard])
 async def movies(
     db: Db,
     section: find.Section = "all",
@@ -78,32 +81,41 @@ async def movies(
     language: Word = "",
     format: Word = "",
     page: PageNumber = 1,
-) -> Page[MovieCard]:
-    query = find.movie_query(section, city_id, search, genre, language, format)
-    total = await db.scalar(select(func.count()).select_from(query.subquery())) or 0
-    order = Movie.release_date if section == "upcoming" else Movie.release_date.desc()
-    rows = await db.scalars(
-        query.order_by(order, Movie.title, Movie.id)
-        .limit(MOVIES_PER_PAGE)
-        .offset((page - 1) * MOVIES_PER_PAGE)
-    )
-    items = await find.movie_cards(db, rows, city_id)
-    return Page(items=items, total=total, page=page, page_size=MOVIES_PER_PAGE)
+) -> Response:
+    async def read() -> Page[MovieCard]:
+        query = find.movie_query(section, city_id, search, genre, language, format)
+        total = await db.scalar(select(func.count()).select_from(query.subquery())) or 0
+        order = Movie.release_date if section == "upcoming" else Movie.release_date.desc()
+        rows = await db.scalars(
+            query.order_by(order, Movie.title, Movie.id)
+            .limit(MOVIES_PER_PAGE)
+            .offset((page - 1) * MOVIES_PER_PAGE)
+        )
+        items = await find.movie_cards(db, rows, city_id)
+        return Page(items=items, total=total, page=page, page_size=MOVIES_PER_PAGE)
+
+    asked = json.dumps([section, str(city_id), search, genre, language, format, page])
+    return await cached(Page[MovieCard], f"movies:{asked}", read)
 
 
-@router.get("/movies/{movie_id}")
-async def movie(movie_id: uuid.UUID, db: Db, city_id: uuid.UUID | None = None) -> MoviePage:
-    found = await movie_or_404(db, movie_id)
-    [card] = await find.movie_cards(db, [found], city_id)
-    credits = await db.scalars(
-        select(MovieCredit).where(MovieCredit.movie_id == found.id).order_by(MovieCredit.position)
-    )
-    return MoviePage(
-        **card.model_dump(),
-        description=found.description,
-        trailer_url=found.trailer_url,
-        credits=[Credit.model_validate(credit, from_attributes=True) for credit in credits],
-    )
+@router.get("/movies/{movie_id}", response_model=MoviePage)
+async def movie(movie_id: uuid.UUID, db: Db, city_id: uuid.UUID | None = None) -> Response:
+    async def read() -> MoviePage:
+        found = await movie_or_404(db, movie_id)
+        [card] = await find.movie_cards(db, [found], city_id)
+        credits = await db.scalars(
+            select(MovieCredit)
+            .where(MovieCredit.movie_id == found.id)
+            .order_by(MovieCredit.position)
+        )
+        return MoviePage(
+            **card.model_dump(),
+            description=found.description,
+            trailer_url=found.trailer_url,
+            credits=[Credit.model_validate(credit, from_attributes=True) for credit in credits],
+        )
+
+    return await cached(MoviePage, f"movie:{movie_id}:{city_id}", read)
 
 
 @router.get("/movies/{movie_id}/shows")
@@ -202,7 +214,7 @@ async def theatres(
     return Page(items=list(cards.values()), total=total, page=page, page_size=THEATRES_PER_PAGE)
 
 
-@router.get("/theatres/recommended")
+@router.get("/theatres/recommended", response_model=NearbyTheatres)
 async def best_theatres(
     city_id: uuid.UUID,
     db: Db,
@@ -212,35 +224,42 @@ async def best_theatres(
     genre: Word = "",
     language: Word = "",
     limit: Annotated[int, Query(ge=1, le=20)] = 5,
-) -> NearbyTheatres:
+) -> Response:
     """The best theatres near a position, or near the city centre, over the next 7 days.
 
     The position is used for this one answer. It is never saved or logged.
     """
-    city = await city_or_404(db, city_id)
-    origin = find.origin_for(city, latitude, longitude)
-    query = (
-        find.join_places(select(Show, Screen, Theatre))
-        .join(Movie, Movie.id == Show.movie_id)
-        .where(
-            Theatre.city_id == city.id,
-            Show.starts_at < func.now() + timedelta(days=7),
-            *find.ON_SALE,
+
+    async def read() -> NearbyTheatres:
+        city = await city_or_404(db, city_id)
+        origin = find.origin_for(city, latitude, longitude)
+        query = (
+            find.join_places(select(Show, Screen, Theatre))
+            .join(Movie, Movie.id == Show.movie_id)
+            .where(
+                Theatre.city_id == city.id,
+                Show.starts_at < func.now() + timedelta(days=7),
+                *find.ON_SALE,
+            )
         )
-    )
-    if movie_id:
-        query = query.where(Show.movie_id == movie_id)
-    if genre:
-        query = query.where(Movie.genres.contains([genre]))
-    if language:
-        query = query.where(Show.language == language)
-    candidates = await gather(db, await db.execute(query), origin)
-    ranked = find.rank(candidates, origin, f" in {language}" if language else "")
-    items = [
-        RankedTheatre(**item.card.model_dump(), score=points, reason=why, from_paise=price)
-        for item, points, why, price in ranked[:limit]
-    ]
-    return NearbyTheatres(measured_from=origin.measured_from, items=items)
+        if movie_id:
+            query = query.where(Show.movie_id == movie_id)
+        if genre:
+            query = query.where(Movie.genres.contains([genre]))
+        if language:
+            query = query.where(Show.language == language)
+        candidates = await gather(db, await db.execute(query), origin)
+        ranked = find.rank(candidates, origin, f" in {language}" if language else "")
+        items = [
+            RankedTheatre(**item.card.model_dump(), score=points, reason=why, from_paise=price)
+            for item, points, why, price in ranked[:limit]
+        ]
+        return NearbyTheatres(measured_from=origin.measured_from, items=items)
+
+    if latitude is not None or longitude is not None:
+        return JSONResponse((await read()).model_dump(mode="json"))
+    asked = json.dumps([str(city_id), str(movie_id), genre, language, limit])
+    return await cached(NearbyTheatres, f"best:{asked}", read)
 
 
 @router.get("/theatres/{theatre_id}")

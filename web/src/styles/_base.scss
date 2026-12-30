@@ -11,6 +11,10 @@ body {
   font: 400 1rem/1.6 var(--body);
 }
 
+#root {
+  display: flow-root;
+}
+
 h1,
 h2 {
   font-family: var(--display);

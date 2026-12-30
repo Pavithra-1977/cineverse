@@ -31,11 +31,44 @@ from app.core.config import get_settings
 from app.core.database import get_engine
 from app.core.errors import AppError, error_response, install_error_handlers
 from app.core.rate_limit import client_address, enforce_limit, get_redis
+from app.services import cache
 from app.services.live import hub
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logging.getLogger("httpx").setLevel(logging.WARNING)
 logger = logging.getLogger("cineverse")
+
+
+MEGABYTE = 1024 * 1024
+# Changes under these addresses can alter the public pages.
+PUBLIC_CHANGES = tuple(
+    f"/api/v1/{name}" for name in ("vendor", "admin", "movies", "theatres", "bookings")
+)
+# This is an API, so no browser should ever run, frame or keep anything it returns.
+SAFE_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+    "Cross-Origin-Opener-Policy": "same-origin",
+}
+
+
+def most_bytes(path: str) -> int:
+    """The largest request body allowed, checked before any of it is read."""
+    settings = get_settings()
+    if path.endswith("/vendor/application"):
+        return settings.max_documents * settings.max_document_bytes + MEGABYTE
+    if path.endswith("/poster"):
+        return settings.max_poster_bytes + MEGABYTE
+    return MEGABYTE // 4
+
+
+def refuse_large_body(request: Request) -> None:
+    if "transfer-encoding" in request.headers:
+        raise AppError(411, "LENGTH_REQUIRED", "Send the size of the request with it.")
+    length = request.headers.get("content-length", "0")
+    if not length.isdigit() or int(length) > most_bytes(request.url.path):
+        raise AppError(413, "TOO_LARGE", "That is too large to send.")
 
 
 @asynccontextmanager
@@ -55,7 +88,7 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title="CineVerse API",
         description="Clone Hackathon Build - Educational Project.",
-        version="0.8.0",
+        version="0.9.0",
         lifespan=lifespan,
         docs_url=None if production else "/docs",
         redoc_url=None,
@@ -75,7 +108,11 @@ def create_app() -> FastAPI:
                 await enforce_limit(
                     "all", client_address(request), settings.requests_per_minute, 60
                 )
+            refuse_large_body(request)
             response = await call_next(request)
+            changed = request.method != "GET" and response.status_code < 400
+            if changed and request.url.path.startswith(PUBLIC_CHANGES):
+                await cache.forget()
         except AppError as exc:
             response = error_response(exc.status, exc.code, exc.message, headers=exc.headers)
         except Exception:
@@ -85,7 +122,11 @@ def create_app() -> FastAPI:
                 500, "SERVER_ERROR", f"Something went wrong. Reference: {request_id}"
             )
         response.headers["X-Request-ID"] = request_id
-        response.headers["X-Content-Type-Options"] = "nosniff"
+        if request.url.path != "/docs":  # that page, for development only, needs its scripts
+            response.headers.update(SAFE_HEADERS)
+        if production:
+            response.headers["Strict-Transport-Security"] = "max-age=31536000"
+        response.headers.setdefault("Cache-Control", "no-store")
         logger.info(
             "%s %s %s %.0fms",
             request.method, request.url.path, response.status_code,

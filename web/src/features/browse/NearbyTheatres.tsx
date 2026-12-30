@@ -37,7 +37,7 @@ export function NearbyTheatres({ city }: { city: City }) {
       {isError ? (
         <ErrorState error={error} onRetry={refetch} />
       ) : !data ? (
-        <Skeleton lines={3} />
+        <Skeleton lines={8} />
       ) : data.items.length === 0 ? (
         <p>No theatre in {city.name} has shows on sale this week.</p>
       ) : (

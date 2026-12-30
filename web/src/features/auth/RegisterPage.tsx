@@ -76,3 +76,5 @@ export function RegisterPage({ vendor = false }: { vendor?: boolean }) {
     </AuthCard>
   );
 }
+
+export const VendorRegisterPage = () => <RegisterPage vendor />;

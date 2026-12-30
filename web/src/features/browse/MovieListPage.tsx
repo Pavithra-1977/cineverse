@@ -2,7 +2,7 @@ import type { FormEvent } from "react";
 import { useSearchParams } from "react-router";
 import { useChosenCity } from "@/components/CityPicker";
 import { Pager } from "@/components/ListTools";
-import { EmptyState, ErrorState, Skeleton } from "@/components/States";
+import { EmptyState, ErrorState, MoviesLoading } from "@/components/States";
 import { useBrowse, useOptions } from "@/lib/queries";
 import type { MovieCard, Page } from "@/lib/types";
 import { MovieGrid } from "./MovieGrid";
@@ -85,7 +85,7 @@ export function MovieListPage() {
       {isError ? (
         <ErrorState error={error} onRetry={refetch} />
       ) : !data ? (
-        <Skeleton lines={6} />
+        <MoviesLoading />
       ) : (
         <div aria-busy={isPlaceholderData}>
           <p role="status" className="field__note">
