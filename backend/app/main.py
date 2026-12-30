@@ -88,7 +88,7 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title="CineVerse API",
         description="Clone Hackathon Build - Educational Project.",
-        version="0.9.0",
+        version="1.0.0",
         lifespan=lifespan,
         docs_url=None if production else "/docs",
         redoc_url=None,

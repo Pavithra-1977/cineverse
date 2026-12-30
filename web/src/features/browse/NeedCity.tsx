@@ -5,9 +5,9 @@ import type { City } from "@/lib/types";
 
 /** Shows the page once a city is chosen, and asks for one if not. */
 export function NeedCity({ children }: { children: (city: City) => ReactNode }) {
-  const { cities, city } = useChosenCity();
+  const { cities, city, waiting } = useChosenCity();
   if (cities.isError) return <ErrorState error={cities.error} onRetry={cities.refetch} />;
-  if (!cities.data) return <Skeleton />;
+  if (waiting) return <Skeleton />;
   return city ? children(city) : <ChooseCity />;
 }
 

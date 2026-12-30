@@ -4,6 +4,7 @@ import { api } from "@/lib/api";
 import { useCities, useMe } from "@/lib/queries";
 import type { Me } from "@/lib/types";
 import { useCity } from "@/stores/city";
+import { useSession } from "@/stores/session";
 
 /** The chosen city: from the profile when logged in, otherwise from this browser. */
 export function useChosenCity() {
@@ -15,9 +16,12 @@ export function useChosenCity() {
     mutationFn: (city_id: string) => api<Me>("/me", { method: "PATCH", body: { city_id } }),
     onSuccess: (updated) => client.setQueryData(["me", updated.id], updated),
   });
+  const ready = useSession((state) => state.ready);
   const chosen = me.data?.city_id ?? cityId;
   return {
     cities,
+    /** True until we know if the profile has a city, so nobody is asked to choose one they already saved. */
+    waiting: cities.isPending || (!chosen && (!ready || me.isLoading)),
     city: cities.data?.find((city) => city.id === chosen) ?? null,
     choose: (id: string) => {
       choose(id);

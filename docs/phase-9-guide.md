@@ -54,10 +54,10 @@ The commands are in section 6 of the Phase 2 guide.
 
 | Command | Expect |
 | --- | --- |
-| `npm test` in `web` | 21 passed |
+| `npm test` in `web` | 23 passed |
 | `pytest` in `backend`, with the test database running | 318 passed, 9 skipped |
 | `pytest` with Redis too, as in section 3 of the [Phase 5 guide](phase-5-guide.md) | 327 passed |
-| `npm run test:e2e` in `web`, with both servers running and the demo data added | 32 passed |
+| `npm run test:e2e` in `web`, with both servers running and the demo data added | 37 passed |
 
 Run the browser tests against `npm run preview` to test the finished site too.
 

@@ -18,7 +18,8 @@ export default defineConfig({
   server: { port: 5173, strictPort: true },
   preview: { port: 5173, strictPort: true, headers },
   // Small fonts stay separate files, because the safety headers refuse fonts inside the CSS.
-  build: { assetsInlineLimit: 0 },
+  // The 3D view is one large file, downloaded only when someone opens it.
+  build: { assetsInlineLimit: 0, chunkSizeWarningLimit: 1000 },
   test: {
     environment: "jsdom",
     include: ["src/**/*.test.{ts,tsx}"],

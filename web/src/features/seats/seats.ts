@@ -1,4 +1,5 @@
-import type { LiveMessage, MapSeat, SeatState } from "@/lib/types";
+import { rupees, titleCase } from "@/lib/format";
+import type { LiveMessage, MapSeat, Prices, SeatState } from "@/lib/types";
 
 export type LiveStates = Record<string, SeatState>;
 
@@ -33,4 +34,15 @@ export function hallRows(seats: MapSeat[], columns: number) {
 export function toggle(chosen: string[], id: string, limit: number): string[] {
   if (chosen.includes(id)) return chosen.filter((item) => item !== id);
   return chosen.length < limit ? [...chosen, id] : chosen;
+}
+
+/** How a seat looks and what it's called, the same in the 2D map and the 3D view. */
+export function describe(seat: MapSeat, mine: boolean, prices: Prices) {
+  const free = mine || seat.state === "AVAILABLE";
+  const state = mine ? "selected" : free ? "available" : seat.state === "BOOKED" ? "booked" : "being booked";
+  return {
+    free,
+    look: mine ? "selected" : free ? seat.category.toLowerCase() : seat.state.toLowerCase(),
+    details: `${titleCase(seat.category)}, ${rupees(prices[seat.category]!)}, ${state}`,
+  };
 }

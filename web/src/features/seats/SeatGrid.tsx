@@ -1,7 +1,7 @@
 import { type KeyboardEvent, useRef, useState } from "react";
 import { rupees, titleCase } from "@/lib/format";
 import type { MapSeat, Prices, SeatCategory } from "@/lib/types";
-import { hallRows } from "./seats";
+import { describe, hallRows } from "./seats";
 
 const STEPS: Record<string, [number, number]> = {
   ArrowUp: [-1, 0],
@@ -10,7 +10,7 @@ const STEPS: Record<string, [number, number]> = {
   ArrowRight: [0, 1],
 };
 
-interface Props {
+export interface SeatMapProps {
   seats: MapSeat[];
   columns: number;
   prices: Prices;
@@ -20,7 +20,7 @@ interface Props {
   onToggle: (seat: MapSeat) => void;
 }
 
-export function SeatGrid({ seats, columns, prices, chosen, locked, onToggle }: Props) {
+export function SeatGrid({ seats, columns, prices, chosen, locked, onToggle }: SeatMapProps) {
   const grid = useRef<HTMLDivElement>(null);
   const rows = hallRows(seats, columns);
   // Only one seat is a Tab stop. Arrow keys move between the rest, stepping over aisles.
@@ -57,9 +57,7 @@ export function SeatGrid({ seats, columns, prices, chosen, locked, onToggle }: P
             {row.cells.map((seat, column) => {
               if (!seat) return <span key={column} className="hall__gap" />;
               const mine = chosen.has(seat.id);
-              const free = mine || seat.state === "AVAILABLE";
-              const look = mine ? "selected" : free ? seat.category.toLowerCase() : seat.state.toLowerCase();
-              const state = mine ? "selected" : free ? "available" : seat.state === "BOOKED" ? "booked" : "being booked";
+              const { free, look, details } = describe(seat, mine, prices);
               return (
                 <button
                   key={column}
@@ -69,7 +67,7 @@ export function SeatGrid({ seats, columns, prices, chosen, locked, onToggle }: P
                   className={`seat seat--${look}`}
                   aria-pressed={mine}
                   aria-disabled={locked || !free}
-                  aria-label={`Row ${row.label}, seat ${seat.number}, ${titleCase(seat.category)}, ${rupees(prices[seat.category]!)}, ${state}`}
+                  aria-label={`Row ${row.label}, seat ${seat.number}, ${details}`}
                   onKeyDown={(event) => move(event, seat)}
                   onClick={() => {
                     setStop(seat.id);

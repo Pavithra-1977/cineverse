@@ -35,6 +35,24 @@ test("a slow backend is explained", async ({ page }) => {
   await expect(page.getByRole("button", { name: /Kochi/ })).toBeVisible();
 });
 
+test("someone with a saved city isn't asked for it again while their profile loads", async ({ browser }) => {
+  const page = await customer(browser, "Tara Bose");
+  const saved = page.waitForResponse((reply) => reply.url().endsWith("/me") && reply.request().method() === "PATCH");
+  await page.getByRole("button", { name: /Kochi/ }).click();
+  await saved;
+  // As on another device: logged in, but this browser doesn't know the city.
+  await page.evaluate(() => localStorage.removeItem("cineverse-city"));
+  await page.route("**/api/v1/me", async (route) => {
+    await new Promise((done) => setTimeout(done, 1000));
+    await route.continue();
+  });
+  await page.goto("/theatres");
+  const chooser = page.getByRole("heading", { name: "Choose your city" });
+  const known = page.getByRole("heading", { name: "All theatres in Kochi" });
+  await expect(chooser.or(known)).toBeVisible();
+  await expect(known).toBeVisible({ timeout: 1 });
+});
+
 test("a page whose code can't be downloaded offers a reload", async ({ page }) => {
   await page.goto("/");
   await page.route(/HelpPage|LoginPage/, (route) => route.abort());

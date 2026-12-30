@@ -81,7 +81,7 @@ Use a second browser or a private window for the admin, because one browser hold
 
 ## 6. Automatic tests
 
-Website checks need no setup: run `npm test` in `web`. Expect 21 passed.
+Website checks need no setup: run `npm test` in `web`. Expect 23 passed.
 
 Backend tests need a throwaway database, which they wipe:
 
@@ -105,7 +105,7 @@ $env:E2E_DEMO_PASSWORD = "the demo password you chose"
 npm run test:e2e
 ```
 
-Expect 32 passed. They send many requests, so if you see "Too many requests", add `REQUESTS_PER_MINUTE=5000` to `backend\.env` and restart the backend.
+Expect 37 passed. They send many requests, so if you see "Too many requests", add `REQUESTS_PER_MINUTE=5000` to `backend\.env` and restart the backend.
 
 ## 7. How the important parts work
 

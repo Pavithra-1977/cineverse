@@ -9,9 +9,9 @@ import { useBrowse, useMe } from "@/lib/queries";
 import type { City, MovieCard, Page } from "@/lib/types";
 
 export function HomePage() {
-  const { cities, city, failed } = useChosenCity();
+  const { cities, city, failed, waiting } = useChosenCity();
   const me = useMe();
-  const canApply = !cities.isPending && (!me.data || me.data.role === "USER");
+  const canApply = !waiting && (!me.data || me.data.role === "USER");
   return (
     <>
       <section className="marquee">
@@ -25,10 +25,11 @@ export function HomePage() {
         </div>
       </section>
       <div className="page">
-        {cities.isPending && <Skeleton />}
+        {waiting && <Skeleton />}
         {cities.isError && <ErrorState error={cities.error} onRetry={() => cities.refetch()} />}
         <p role="status">{failed && "We couldn't save your city to your profile. It's kept on this device."}</p>
-        {cities.data &&
+        {!waiting &&
+          cities.data &&
           (city ? (
             <>
               {me.data?.role === "USER" && <SuggestedMovies city={city} userId={me.data.id} />}

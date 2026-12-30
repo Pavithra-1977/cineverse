@@ -50,9 +50,9 @@ The commands are the same as in section 6 of the Phase 2 guide.
 
 | Command | Expect |
 | --- | --- |
-| `npm test` in `web` | 21 passed |
+| `npm test` in `web` | 23 passed |
 | `pytest` in `backend`, with the test database running | 318 passed, 9 skipped |
-| `npm run test:e2e` in `web`, with both servers running | 32 passed |
+| `npm run test:e2e` in `web`, with both servers running | 37 passed |
 
 `tests/test_shows.py` has the most important one: a vendor tries all 16 actions that name another vendor's theatre, screen, movie or show, and every one is refused.
 

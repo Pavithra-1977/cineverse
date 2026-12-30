@@ -10,7 +10,8 @@ import type { BestSeats, Booking, Hold, MapSeat, SeatCategory, SeatMapData } fro
 import { usePicks } from "@/stores/picks";
 import { useSession } from "@/stores/session";
 import { HoldPanel } from "./HoldPanel";
-import { Legend, SeatGrid } from "./SeatGrid";
+import { Legend } from "./SeatGrid";
+import { SeatViews } from "./SeatViews";
 import { seatLabel, toggle, withLive } from "./seats";
 import { useLiveSeats } from "./useLiveSeats";
 
@@ -166,7 +167,8 @@ function Chooser({ show }: { show: SeatMapData }) {
       )}
       {canChoose && <Suggest show={show} onSuggest={acceptSuggestion} />}
       {canChoose && <p role="status">{why}</p>}
-      <SeatGrid
+      <SeatViews
+        title={show.movie_title}
         seats={seats}
         columns={show.columns}
         prices={show.prices}
