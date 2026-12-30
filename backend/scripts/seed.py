@@ -266,16 +266,8 @@ async def add_shows(db: AsyncSession, vendor_id: uuid.UUID) -> int:
     return added
 
 
-async def main() -> None:
-    parser = argparse.ArgumentParser(description="Add CineVerse sample data")
-    parser.add_argument("--demo-accounts", action="store_true")
-    args = parser.parse_args()
-    password = None
-    if args.demo_accounts:
-        password = getpass.getpass("Choose one password for the demo logins (8 or more): ")
-        if len(password) < 8:
-            raise SystemExit("Use at least 8 characters.")
-
+async def fill(password: str | None) -> None:
+    """Adds whatever is missing. With a password, also the demo logins, theatres and shows."""
     created = await get_storage().ensure_buckets()
     print(f"File storage: {'created ' + ' and '.join(created) if created else 'ready'}")
 
@@ -300,6 +292,18 @@ async def main() -> None:
     print(f"Cities: {len(CITIES)} ready. Movies added: {added}. Posters added: {posters}.")
     if password:
         print("Demo logins: customer@demo.example, vendor@demo.example, pending@demo.example")
+
+
+async def main() -> None:
+    parser = argparse.ArgumentParser(description="Add CineVerse sample data")
+    parser.add_argument("--demo-accounts", action="store_true")
+    args = parser.parse_args()
+    password = None
+    if args.demo_accounts:
+        password = getpass.getpass("Choose one password for the demo logins (8 or more): ")
+        if len(password) < 8:
+            raise SystemExit("Use at least 8 characters.")
+    await fill(password)
     await get_engine().dispose()
 
 

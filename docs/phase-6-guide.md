@@ -72,6 +72,8 @@ Render builds the backend from a Git repository. Create a **private** repository
 
 ### 4.2 Redis on Upstash
 
+Render's own free **Key Value** store in the same region works too. Then `REDIS_URL` is its internal address, which starts with `redis://`.
+
 1. At [console.upstash.com](https://console.upstash.com), create a Redis database in Mumbai or Singapore, whichever is offered.
 2. Copy the connection address that starts with `rediss://`. That is `REDIS_URL`.
 
@@ -85,11 +87,13 @@ Render builds the backend from a Git repository. Create a **private** repository
 | `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | The same as in `backend\.env` |
 | `REDIS_URL` | From Upstash |
 | `CORS_ORIGINS` | `https://example.com` for now. You change it in step 4.5 |
+| `DEMO_PASSWORD` | One password for the demo logins, 8 characters or more. It also adds theatres and shows. Leave it empty for no demo logins |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | The first administrator's login, if there is none yet |
 | `ANTHROPIC_API_KEY` | Leave it empty, or see the [Phase 8 guide](phase-8-guide.md) to turn the chatbot on |
 
 3. When it is live, open its address followed by `/api/v1/health`. Expect `{"status":"ok"}`.
 
-Database changes are applied each time the backend starts.
+Each time the backend starts, it applies database changes and adds any missing sample data, including shows for the coming week.
 
 ### 4.4 Website on Vercel
 
@@ -123,7 +127,7 @@ Don't run the browser tests against the public site, because they create many ac
 
 - **Render** puts the backend to sleep after 15 minutes without visitors, and the next visit takes about a minute. Open the site shortly before you present it.
 - **Supabase** pauses a project after about a week with little use. Resume it in the dashboard.
-- **Sample shows** cover one week. Run the seed command on your computer to add another. It uses the database in `backend\.env`, so it updates the public site too.
+- **Sample shows** cover one week. If `DEMO_PASSWORD` is set, the next week is filled in whenever the backend starts.
 - Your computer and the public site share one database if both use the same Supabase project. That is fine for a demo. Use a second Supabase project if you want to experiment safely.
 
 Limits can change, so check [Render](https://render.com/docs/free), [Supabase](https://supabase.com/pricing) and [Upstash](https://upstash.com/pricing/redis).
