@@ -1,0 +1,118 @@
+.hall--choose {
+  .hall__screen {
+    margin-inline: 2.4rem;
+  }
+
+  .seat[aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
+.hall__gap {
+  width: 32px;
+}
+
+.seat {
+  &--selected {
+    outline: 3px solid var(--good);
+    outline-offset: 1px;
+    background: var(--cream);
+  }
+
+  // Stripes and a cross, so the states don't depend on colour.
+  &--processing {
+    border: 1px solid var(--edge);
+    background: repeating-linear-gradient(135deg, var(--velvet) 0 5px, var(--seam) 5px 9px);
+    color: var(--cream);
+  }
+
+  &--booked {
+    border: 1px solid var(--seam);
+    background:
+      linear-gradient(45deg, transparent 47%, var(--edge) 47% 53%, transparent 53%),
+      linear-gradient(-45deg, transparent 47%, var(--edge) 47% 53%, transparent 53%);
+    color: transparent;
+  }
+}
+
+.hall--choose .seat:focus-visible {
+  outline: 3px solid var(--cream);
+  outline-offset: 3px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.4rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .seat {
+    width: 24px;
+    height: 24px;
+    cursor: default;
+  }
+}
+
+.hall--choose .seat {
+  // Keeps a suggested seat clear of the bar below when it is scrolled into view.
+  scroll-margin-block: 6rem 11rem;
+}
+
+.seat-bar {
+  margin-top: 1.5rem;
+  padding: 1rem 1.2rem;
+  border-top: 3px solid var(--marigold);
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--velvet);
+
+  // Stays in view once seats are chosen, so the price and time left are always visible.
+  &--stuck {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+  }
+
+  &__news {
+    margin: 0 0 0.6rem;
+
+    &:empty {
+      margin: 0;
+    }
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.7rem 1.5rem;
+
+    p {
+      margin: 0.2rem 0 0;
+    }
+
+    .price {
+      margin-left: 0.8rem;
+    }
+  }
+}
+
+.countdown {
+  font-variant-numeric: tabular-nums;
+
+  [role="timer"] {
+    font: 800 2rem/1 var(--display);
+  }
+
+  &--soon {
+    color: var(--bad);
+  }
+}

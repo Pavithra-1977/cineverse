@@ -1,0 +1,12 @@
+# Optional. A throwaway database for the backend tests, and a local Redis.
+services:
+  test-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: cineverse_test
+    ports: ["127.0.0.1:5433:5432"]
+  redis:
+    image: redis:8-alpine
+    command: redis-server --save ""
+    ports: ["127.0.0.1:6379:6379"]

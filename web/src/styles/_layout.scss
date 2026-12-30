@@ -1,0 +1,311 @@
+.site {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+
+  > main,
+  > .workspace {
+    flex: 1;
+  }
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 10;
+  padding: 0.6rem 1rem;
+  background: var(--marigold);
+  color: var(--ink);
+
+  &:focus {
+    top: 0.5rem;
+  }
+}
+
+.offline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  max-width: none;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  background: var(--marigold);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  padding: 0.8rem clamp(1rem, 4vw, 2.5rem);
+  border-bottom: 1px solid var(--velvet);
+
+  &__area {
+    color: var(--dust);
+  }
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--cream);
+  font: 800 1.8rem/1 var(--display);
+  text-decoration: none;
+}
+
+.account {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  min-height: 44px;
+  margin-left: auto;
+}
+
+.city-picker {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--dust);
+
+  select {
+    width: auto;
+    border-color: transparent;
+    color: var(--cream);
+    cursor: pointer;
+  }
+}
+
+.footer {
+  padding: 1.5rem clamp(1rem, 4vw, 2.5rem);
+  border-top: 1px solid var(--velvet);
+  color: var(--dust);
+  font-size: 0.9rem;
+
+  p {
+    margin: 0;
+  }
+}
+
+.page {
+  width: min(100% - 2rem, var(--width));
+  margin: 2.5rem auto;
+
+  &--narrow {
+    width: min(100% - 2rem, 38rem);
+  }
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  gap: 2.5rem;
+  width: min(100% - 2rem, 1280px);
+  margin: 2rem auto;
+}
+
+.sidenav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+    padding: 0.4rem 0.9rem;
+    border-radius: 8px;
+    color: var(--dust);
+    text-decoration: none;
+
+    &:hover {
+      background: var(--curtain);
+      color: var(--cream);
+    }
+
+    &.active {
+      background: var(--velvet);
+      color: var(--cream);
+      font-weight: 700;
+    }
+  }
+}
+
+.detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+
+  &__actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+}
+
+// The home page sign: a cinema marquee edged with bulbs.
+.marquee {
+  padding: clamp(1.5rem, 5vw, 3.5rem) 1rem 0;
+
+  &__board {
+    width: min(100%, var(--width));
+    margin: 0 auto;
+    padding: clamp(2.2rem, 7vw, 4.5rem) clamp(1.8rem, 6vw, 4rem);
+    border: 14px solid transparent;
+    border-radius: 18px;
+    background:
+      linear-gradient(var(--cream), var(--cream)) padding-box,
+      radial-gradient(circle, var(--marigold-lit) 0 3.5px, transparent 4.5px) 0 0 / 22px 22px round border-box,
+      linear-gradient(var(--velvet), var(--velvet)) border-box;
+    color: var(--ink);
+
+    h1 {
+      font-size: clamp(2.8rem, 9vw, 6.2rem);
+      line-height: 0.95;
+      text-transform: uppercase;
+    }
+
+    p {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+  }
+}
+
+.cities {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 0.8rem;
+  margin-bottom: 1rem;
+}
+
+.city {
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--seam);
+  border-radius: var(--radius);
+  background: var(--curtain);
+  text-align: left;
+  cursor: pointer;
+
+  strong,
+  span {
+    display: block;
+  }
+
+  span {
+    color: var(--dust);
+    font-size: 0.9rem;
+  }
+
+  &:hover {
+    background: var(--velvet);
+  }
+
+  &[aria-pressed="true"] {
+    border-color: var(--marigold);
+    background: var(--marigold);
+    color: var(--ink);
+
+    span {
+      color: var(--ink);
+    }
+  }
+}
+
+.vendor-call {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--velvet);
+
+  h2 {
+    margin-top: 0;
+  }
+}
+
+// Login forms sit on a ticket with notches where the stub tears off.
+.ticket {
+  --stub: 5rem;
+  display: grid;
+  grid-template-columns: var(--stub) 1fr;
+  width: min(100% - 2rem, 34rem);
+  margin: clamp(1.5rem, 6vh, 4rem) auto;
+  border-radius: 16px;
+  background: var(--curtain);
+  mask:
+    radial-gradient(circle 12px at var(--stub) 0, transparent 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 12px at var(--stub) 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
+
+  &__stub {
+    display: grid;
+    place-items: center;
+    margin: 0;
+    border-right: 2px dashed var(--night);
+    border-radius: 16px 0 0 16px;
+    background: var(--marigold);
+    color: var(--ink);
+    font: 800 1.9rem/1 var(--display);
+    text-transform: uppercase;
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+    border-width: 0 0 0 2px;
+    border-radius: 0 16px 16px 0;
+  }
+
+  &__body {
+    min-width: 0;
+    padding: clamp(1.4rem, 5vw, 2.4rem);
+
+    h1 {
+      font-size: 2.4rem;
+    }
+  }
+
+  &__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.4rem;
+    margin: 1.2rem 0 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.2rem;
+  }
+
+  .sidenav {
+    flex-flow: row wrap;
+    gap: 0.1rem;
+
+    a {
+      padding-inline: 0.6rem;
+    }
+  }
+
+  .ticket {
+    --stub: 3rem;
+
+    &__stub {
+      font-size: 1.3rem;
+    }
+  }
+
+  .account {
+    margin-left: 0;
+
+    .button {
+      padding-inline: 0.7rem;
+    }
+  }
+}

@@ -1,0 +1,20 @@
+// Colours of an old single-screen cinema: plum curtains, marigold bulbs, cream paper.
+:root {
+  color-scheme: dark;
+  --night: #140f1c;
+  --curtain: #1e1729;
+  --velvet: #2b213a;
+  --seam: #46395a;
+  --edge: #8a7ba0; // form borders: at least 3:1 against the background
+  --cream: #f7efe2;
+  --dust: #bfb2cc;
+  --marigold: #f5b636;
+  --marigold-lit: #ffcb62;
+  --ink: #1b1206;
+  --good: #7fdcae;
+  --bad: #ff9d94;
+  --display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  --body: "Figtree Variable", system-ui, sans-serif;
+  --radius: 10px;
+  --width: 1120px;
+}
